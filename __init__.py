@@ -36,6 +36,10 @@ from .interactive_crop import InteractiveCrop
 from .preview_on_click import PreviewImageOnClick, PreviewImageOnClickRun
 from .fast_preview import FastPreview
 from .checkpoint_path import CheckpointPath
+from .path_loaders import CherryCLIPLoader, CherryLoraLoaderModelOnly, CherryUNETLoader, CherryVAELoader
+from .load_image_deluxe import LoadImageDeluxe
+from .load_audio_deluxe import LoadAudioDeluxe
+from .load_video_deluxe import LoadVideoDeluxe
 # from .text_editor_minimax import TextEditorMinimax
 
 WEB_DIRECTORY = "./web"
@@ -44,7 +48,7 @@ WEB_DIRECTORY = "./web"
 class CherryExtension(ComfyExtension):
     @override
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [AppendAnyToList, KJBboxToComfyBBox, MaskGrowPlus, ImageListToImageBatch, Remove1stImageOfBatch, DepthMeasure, LazySort, StringPlus, BoundingBoxUnpack, AlphaComposite, BoundingBoxExpand, MaskWhitePercent, PngInMemory, StackableRows, LongestString, AIImageDetect, ExifSpoof, PlaySoundOnFinish, GenerationTimer, LoadTxtPrompts, FloatSlider, SaveImageCherry, SaveVideoCherry, GetByIndex, ListToString, InfiniteConcatText, InteractiveCrop, PreviewImageOnClick, PreviewImageOnClickRun, FastPreview, CheckpointPath]
+        return [AppendAnyToList, KJBboxToComfyBBox, MaskGrowPlus, ImageListToImageBatch, Remove1stImageOfBatch, DepthMeasure, LazySort, StringPlus, BoundingBoxUnpack, AlphaComposite, BoundingBoxExpand, MaskWhitePercent, PngInMemory, StackableRows, LongestString, AIImageDetect, ExifSpoof, PlaySoundOnFinish, GenerationTimer, LoadTxtPrompts, FloatSlider, SaveImageCherry, SaveVideoCherry, GetByIndex, ListToString, InfiniteConcatText, InteractiveCrop, PreviewImageOnClick, PreviewImageOnClickRun, FastPreview, CheckpointPath, CherryUNETLoader, CherryCLIPLoader, CherryVAELoader, CherryLoraLoaderModelOnly, LoadImageDeluxe, LoadAudioDeluxe, LoadVideoDeluxe]
 
 async def comfy_entrypoint() -> CherryExtension:
     return CherryExtension()
