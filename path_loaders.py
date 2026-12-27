@@ -39,17 +39,20 @@ def resolve_listed_name(names: list[str], name: str) -> str | None:
     if not isinstance(name, str):
         return None
     target = normalize_model_name(name)
-    for candidate in names:
-        if isinstance(candidate, str) and normalize_model_name(candidate) == target:
+    matches = [
+        candidate for candidate in names
+        if isinstance(candidate, str) and normalize_model_name(candidate) == target
+    ]
+    if not matches:
+        return None
+    for candidate in matches:
+        if candidate == target:
             return candidate
-    return None
+    return matches[0]
 
 
-def name_for_loader(names: list[str], name: str) -> str:
-    """Prefer the listed spelling, then the normalized relative path."""
-    found = resolve_listed_name(names, name)
-    if found is not None:
-        return found
+def name_for_loader(name: str) -> str:
+    """Hand the built-in loader an OS-native relative path."""
     if not isinstance(name, str):
         return name
     return normalize_model_name(name)
@@ -132,8 +135,7 @@ class CherryUNETLoader(io.ComfyNode):
 
     @classmethod
     def execute(cls, unet_name, weight_dtype) -> io.NodeOutput:
-        names, _, _ = _widget(nodes.UNETLoader, "unet_name")
-        unet_name = name_for_loader(names, unet_name)
+        unet_name = name_for_loader(unet_name)
         model, = nodes.UNETLoader().load_unet(unet_name, weight_dtype)
         return io.NodeOutput(model)
 
@@ -179,8 +181,7 @@ class CherryCLIPLoader(io.ComfyNode):
 
     @classmethod
     def execute(cls, clip_name, type="stable_diffusion", device="default") -> io.NodeOutput:
-        names, _, _ = _widget(nodes.CLIPLoader, "clip_name")
-        clip_name = name_for_loader(names, clip_name)
+        clip_name = name_for_loader(clip_name)
         clip, = nodes.CLIPLoader().load_clip(clip_name, type=type, device=device)
         return io.NodeOutput(clip)
 
@@ -215,8 +216,7 @@ class CherryVAELoader(io.ComfyNode):
 
     @classmethod
     def execute(cls, vae_name) -> io.NodeOutput:
-        names, _, _ = _widget(nodes.VAELoader, "vae_name")
-        vae_name = name_for_loader(names, vae_name)
+        vae_name = name_for_loader(vae_name)
         vae, = nodes.VAELoader().load_vae(vae_name)
         return io.NodeOutput(vae)
 
@@ -266,7 +266,6 @@ class CherryLoraLoaderModelOnly(io.ComfyNode):
 
     @classmethod
     def execute(cls, model, lora_name, strength_model) -> io.NodeOutput:
-        names, _, _ = _widget(nodes.LoraLoaderModelOnly, "lora_name")
-        lora_name = name_for_loader(names, lora_name)
+        lora_name = name_for_loader(lora_name)
         model, = _lora_loader_for(cls).load_lora_model_only(model, lora_name, strength_model)
         return io.NodeOutput(model)
